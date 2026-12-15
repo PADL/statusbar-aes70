@@ -96,6 +96,9 @@ auto parameters_of_next(std::span<uint8_t const> stream) -> statusbar::StatusVal
   OcaList is a 16-bit count and its elements; an OcaMap or OcaMultiMap a 16-bit count of
   key-value pairs, kept in wire order (a repeated key in an OcaMap is not refused). A count past
   65535 is `too_long`. An OcaInterval keeps an omitted bound's place on the wire.
+- **Optional values.** A `std::optional<T>` is an OcaBoolean saying whether it holds a value,
+  then the value (`T{}` when it holds none), so an optional field keeps its place on the wire.
+  This is a convention for records, not an AES70-3 data type.
 - **Records.** A struct is a record by naming its fields in a `fields()` member returning
   `std::tie(...)`, and is then its fields in order. A `std::tuple` or `std::pair` is a record of
   its elements, which is what a method's parameters are: `encode_values(buffer, tuple)` and

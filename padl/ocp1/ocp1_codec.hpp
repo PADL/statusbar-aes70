@@ -17,6 +17,7 @@
 #include <concepts>
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <span>
 #include <string>
 #include <string_view>
@@ -336,6 +337,28 @@ template <typename A, typename B>
 void decode(Decoder& decoder, std::pair<A, B>& pair)
 {
     decoder.get(pair.first).get(pair.second);
+}
+
+//
+// Optional values
+//
+
+/// Write a std::optional: an OcaBoolean saying whether it holds a value, then the value (`T{}` when it holds
+/// none). A convention for a record's optional field, not an AES70-3 data type.
+template <typename T>
+void encode(Encoder& encoder, std::optional<T> const& value)
+{
+    encoder.put(value.has_value()).put(value.value_or(T{}));
+}
+
+/// Read a std::optional: the flag, then a value, which is dropped when the flag is false.
+template <typename T>
+void decode(Decoder& decoder, std::optional<T>& value)
+{
+    bool present{false};
+    T wire{};
+    decoder.get(present).get(wire);
+    value = present ? std::optional{std::move(wire)} : std::nullopt;
 }
 
 //

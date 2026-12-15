@@ -8,6 +8,7 @@
 
 #include <array>
 #include <cstdint>
+#include <optional>
 #include <span>
 #include <string>
 #include <tuple>
@@ -216,6 +217,35 @@ TEST(ocp1_codec, writes_an_interval_with_its_bounds)
     // an omitted bound keeps its place: SwiftOCA writes 5... as min 5, max 5, [minInclusive, maxOmitted]
     Interval<uint16_t> const from_five{.min = 5, .max = 5, .bounds = interval_bounds::MIN_INCLUSIVE | interval_bounds::MAX_OMITTED};
     EXPECT_EQ(encoded(from_five), (std::vector<uint8_t>{0x00, 0x05, 0x00, 0x05, 0x00, 0x06}));
+}
+
+namespace {
+
+/// A record with an optional field
+struct Trim
+{
+    uint16_t channel{};
+    std::optional<float> gain_db;
+
+    auto fields(this auto& self) noexcept { return std::tie(self.channel, self.gain_db); }
+    auto operator==(Trim const&) const -> bool = default;
+};
+
+}  // namespace
+
+TEST(ocp1_codec, an_optional_is_a_flag_then_its_value)
+{
+    EXPECT_EQ(encoded(std::optional<int32_t>{-2}), (std::vector<uint8_t>{0x01, 0xFF, 0xFF, 0xFF, 0xFE}));
+    EXPECT_EQ(encoded(std::optional<int32_t>{}), (std::vector<uint8_t>{0x00, 0x00, 0x00, 0x00, 0x00}));
+    // a false flag drops the value that follows it
+    std::vector<uint8_t> const absent{0x00, 0x12, 0x34};
+    EXPECT_TRUE(decode_value<std::optional<uint16_t>>(absent).value_or(uint16_t{1}) == std::nullopt);
+    auto const name = decode_value<std::optional<std::string>>(encoded(std::optional<std::string>{"Stage"}));
+    EXPECT_TRUE(name.value_or(std::nullopt) == std::optional<std::string>{"Stage"});
+    Trim const trim{.channel = 3, .gain_db = -6.0F};
+    EXPECT_EQ(encoded(trim), (std::vector<uint8_t>{0x00, 0x03, 0x01, 0xC0, 0xC0, 0x00, 0x00}));
+    EXPECT_TRUE(decode_value<Trim>(encoded(trim)).value_or(Trim{}) == trim);
+    EXPECT_TRUE(decode_value<Trim>(encoded(Trim{.channel = 4})).value_or(trim) == Trim{.channel = 4});
 }
 
 TEST(ocp1_codec, lists_may_hold_strings_and_records)
