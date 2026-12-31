@@ -301,7 +301,10 @@ auto pdu_size(std::span<uint8_t const> const header, size_t const maximum) noexc
         return statusbar::failure(Ocp1Error::invalid_sync);
     }
     auto const size = declared_size(header);
-    if (size && ((*size < PduHeader::LENGTH) || (*size > maximum))) {
+    if (!size) {
+        return size;
+    }
+    if ((*size < PduHeader::LENGTH) || (*size > maximum)) {
         return statusbar::failure(Ocp1Error::invalid_pdu_size);
     }
     return size;
@@ -326,7 +329,10 @@ auto command_handle(std::span<uint8_t const> const pdu) noexcept -> std::optiona
     CommandHeader command{};
     statusbar::BufferDeserializerBuilder reader{pdu};
     reader.parse(&header).parse(&command);
-    if ((!reader) || (header.sync != SYNC) || (header.message_type != std::to_underlying(MessageType::command_response_required))) {
+    if (!reader) {
+        return std::nullopt;
+    }
+    if ((header.sync != SYNC) || (header.message_type != std::to_underlying(MessageType::command_response_required))) {
         return std::nullopt;
     }
     return command.handle.get();
