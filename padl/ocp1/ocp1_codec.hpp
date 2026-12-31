@@ -197,7 +197,7 @@ void encode(Encoder& encoder, T const value) noexcept
     } else if constexpr (std::is_same_v<T, bool>) {
         encode(encoder, static_cast<uint8_t>(value ? 1U : 0U));
     } else {
-        static_assert(sizeof(T) == 1 || sizeof(T) == 2 || sizeof(T) == 4 || sizeof(T) == 8);
+        static_assert((sizeof(T) == 1) || (sizeof(T) == 2) || (sizeof(T) == 4) || (sizeof(T) == 8));
         using U = UnsignedOfSize<T>;
         encoder.writer().append(statusbar::ieee::IeeeOrderedUInt<U>{std::bit_cast<U>(value)});
     }
@@ -272,7 +272,7 @@ void decode(Decoder& decoder, std::vector<T>& list)
     list.clear();
     // every element is at least a byte, so a count the input cannot hold reserves nothing extra
     list.reserve(std::min<size_t>(count, decoder.available()));
-    for (uint16_t i = 0; i < count && decoder; ++i) {
+    for (uint16_t i = 0; (i < count) && decoder; ++i) {
         T element{};
         decoder.get(element);
         list.push_back(std::move(element));

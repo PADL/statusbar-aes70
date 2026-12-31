@@ -101,7 +101,7 @@ auto check_header(PduHeader const& header, size_t const size) noexcept -> status
     if (header.protocol_version < PROTOCOL_VERSION) {
         return statusbar::failure(Ocp1Error::unsupported_version);
     }
-    if (size_t{header.pdu_size.get()} + 1 != size) {
+    if ((size_t{header.pdu_size.get()} + 1) != size) {
         return statusbar::failure(Ocp1Error::invalid_pdu_size);
     }
     if (header.message_count != 1) {
@@ -223,7 +223,7 @@ auto parse_message(
     -> statusbar::StatusValue<Framing>
 {
     auto const framed = framing(message);
-    if (framed && PduHeader::LENGTH - 1 + framed->size > UINT32_MAX) {
+    if (framed && ((PduHeader::LENGTH - 1 + framed->size) > UINT32_MAX)) {
         return statusbar::failure(Ocp1Error::invalid_pdu_size);
     }
     if (framed && overlaps(framed->payload, buffer)) {
@@ -285,11 +285,11 @@ auto status_for(std::error_code const& error) noexcept -> OcaStatus
     if (error == Ocp1Error::unsupported_version) {
         return OcaStatus::protocol_version_error;
     }
-    if (error == Ocp1Error::too_long || error == statusbar::BufferError::insufficient_space) {
+    if ((error == Ocp1Error::too_long) || (error == statusbar::BufferError::insufficient_space)) {
         return OcaStatus::buffer_overflow;
     }
-    bool const unreadable = error.category() == ocp1_error_category() && error != Ocp1Error::aliased_parameters;
-    return unreadable || error == statusbar::BufferError::insufficient_data ? OcaStatus::bad_format : OcaStatus::device_error;
+    bool const unreadable = (error.category() == ocp1_error_category()) && (error != Ocp1Error::aliased_parameters);
+    return unreadable || (error == statusbar::BufferError::insufficient_data) ? OcaStatus::bad_format : OcaStatus::device_error;
 }
 
 auto pdu_size(std::span<uint8_t const> const header, size_t const maximum) noexcept -> statusbar::StatusValue<std::optional<size_t>>
@@ -301,7 +301,7 @@ auto pdu_size(std::span<uint8_t const> const header, size_t const maximum) noexc
         return statusbar::failure(Ocp1Error::invalid_sync);
     }
     auto const size = declared_size(header);
-    if (size && (*size < PduHeader::LENGTH || *size > maximum)) {
+    if (size && ((*size < PduHeader::LENGTH) || (*size > maximum))) {
         return statusbar::failure(Ocp1Error::invalid_pdu_size);
     }
     return size;
@@ -314,7 +314,7 @@ auto next_pdu(std::span<uint8_t const> const bytes, size_t const maximum) noexce
     if (!size) {
         return statusbar::forward_failure(size);
     }
-    if (!*size || bytes.size() < **size) {
+    if ((!*size) || (bytes.size() < **size)) {
         return std::span<uint8_t const>{};
     }
     return bytes.first(**size);
@@ -326,7 +326,7 @@ auto command_handle(std::span<uint8_t const> const pdu) noexcept -> std::optiona
     CommandHeader command{};
     statusbar::BufferDeserializerBuilder reader{pdu};
     reader.parse(&header).parse(&command);
-    if (!reader || header.sync != SYNC || header.message_type != std::to_underlying(MessageType::command_response_required)) {
+    if ((!reader) || (header.sync != SYNC) || (header.message_type != std::to_underlying(MessageType::command_response_required))) {
         return std::nullopt;
     }
     return command.handle.get();

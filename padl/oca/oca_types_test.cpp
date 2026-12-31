@@ -82,8 +82,8 @@ TEST(oca_types, an_endpoint_encodes_as_aes70_marshals_it)
     EXPECT_EQ(encoded(aaf_input()), from_hex(AAF_INPUT));
     auto const decoded = padl::ocp1::decode_value<OcaMediaStreamEndpoint>(from_hex(AAF_INPUT));
     EXPECT_TRUE(decoded.has_value());
-    EXPECT_TRUE(decoded && decoded->current_stream_mode == aaf_input().current_stream_mode);
-    EXPECT_TRUE(decoded && decoded->channel_map == aaf_input().channel_map);
+    EXPECT_TRUE(decoded && (decoded->current_stream_mode == aaf_input().current_stream_mode));
+    EXPECT_TRUE(decoded && (decoded->channel_map == aaf_input().channel_map));
 }
 
 TEST(oca_types, enumerations_have_their_aes70_widths)
