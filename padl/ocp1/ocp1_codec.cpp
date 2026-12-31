@@ -28,13 +28,13 @@ constexpr auto sequence_length(uint8_t const lead) noexcept -> size_t
     if (lead < 0x80U) {
         return 1;
     }
-    if (lead >= 0xC2U && lead <= 0xDFU) {
+    if ((lead >= 0xC2U) && (lead <= 0xDFU)) {
         return 2;
     }
-    if (lead >= 0xE0U && lead <= 0xEFU) {
+    if ((lead >= 0xE0U) && (lead <= 0xEFU)) {
         return 3;
     }
-    if (lead >= 0xF0U && lead <= 0xF4U) {
+    if ((lead >= 0xF0U) && (lead <= 0xF4U)) {
         return 4;
     }
     return 0;  // a continuation byte, an overlong 2-byte lead, or past U+10FFFF
@@ -83,13 +83,13 @@ struct Scan
 auto scan(std::span<uint8_t const> const bytes, size_t const limit) noexcept -> Scan
 {
     Scan result;
-    while (result.scalars < limit && result.bytes < bytes.size()) {
+    while ((result.scalars < limit) && (result.bytes < bytes.size())) {
         size_t const length = sequence_length(bytes[result.bytes]);
         if (length == 0) {
             result.well_formed = false;
             break;
         }
-        if (length > bytes.size() - result.bytes) {
+        if (length > (bytes.size() - result.bytes)) {
             result.truncated = true;
             break;
         }

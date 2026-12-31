@@ -28,7 +28,7 @@ constexpr uint8_t PAD_FIRST = 0x80;
 /// Where a block's bit length goes: its last eight octets.
 constexpr size_t LENGTH_OFFSET = SHA1_BLOCK_SIZE - sizeof(uint64_t);
 
-static_assert(sizeof(quadlet_t) == sizeof(uint32_t) && sizeof(octlet_t) == sizeof(uint64_t));
+static_assert((sizeof(quadlet_t) == sizeof(uint32_t)) && (sizeof(octlet_t) == sizeof(uint64_t)));
 
 /// f(t;B,C,D) + K(t) of round `t` (RFC 3174 Section 5).
 constexpr auto round_function(size_t const t, uint32_t const b, uint32_t const c, uint32_t const d) noexcept -> uint32_t

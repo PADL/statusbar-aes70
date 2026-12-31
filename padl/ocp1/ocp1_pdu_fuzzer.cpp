@@ -29,7 +29,7 @@ void check_framing(std::span<uint8_t const> const bytes)
     }
     auto const whole = size.value_or(std::nullopt).value_or(SIZE_MAX);
     bool const arrived = bytes.size() >= whole;
-    if (pdu && (arrived ? pdu->size() != whole || pdu->data() != bytes.data() : !pdu->empty())) {
+    if (pdu && (arrived ? (pdu->size() != whole) || (pdu->data() != bytes.data()) : !pdu->empty())) {
         std::abort();
     }
 }
@@ -39,8 +39,8 @@ void check_handle(std::span<uint8_t const> const bytes, padl::ocp1::Message cons
 {
     auto const* command = std::get_if<padl::ocp1::Command>(&message);
     auto const handle = padl::ocp1::command_handle(bytes);
-    bool const wanted = command != nullptr && command->response_required;
-    if (wanted != handle.has_value() || (wanted && *handle != command->handle)) {
+    bool const wanted = (command != nullptr) && command->response_required;
+    if ((wanted != handle.has_value()) || (wanted && (*handle != command->handle))) {
         std::abort();
     }
 }
@@ -50,12 +50,12 @@ void check_round_trip(std::span<uint8_t const> const bytes, padl::ocp1::Message 
 {
     std::array<uint8_t, MAXIMUM> out{};
     auto const length = padl::ocp1::serialize_pdu(message, out);
-    if (!length || *length != bytes.size() || padl::ocp1::serialized_pdu_size(message) != bytes.size()) {
+    if ((!length) || (*length != bytes.size()) || (padl::ocp1::serialized_pdu_size(message) != bytes.size())) {
         std::abort();
     }
     for (size_t i = 0; i < bytes.size(); ++i) {
-        bool const version = i == 1 || i == 2;
-        if (!version && out[i] != bytes[i]) {
+        bool const version = (i == 1) || (i == 2);
+        if ((!version) && (out[i] != bytes[i])) {
             std::abort();
         }
     }

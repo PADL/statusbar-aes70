@@ -22,7 +22,7 @@ constexpr std::string_view HEX_DIGITS = "0123456789abcdef";
 /// Whether the text form has a dash before octet `i`: 4, 6, 8 and 10.
 constexpr auto dash_before(size_t const i) noexcept -> bool
 {
-    return i >= 4 && i <= 10 && i % 2 == 0;
+    return (i >= 4) && (i <= 10) && ((i % 2) == 0);
 }
 
 /// The UUID of `digest`'s first octets with `version` and the RFC 9562 variant set (Section 5.5).

@@ -70,9 +70,9 @@ TEST(oca_aes67, the_record_encodes_as_swiftoca_writes_it)
     auto const bytes = hex_to_bytes<(sizeof(OUTPUT_RECORD) - 1) / 2>(OUTPUT_RECORD);
     std::vector<uint8_t> const expected{bytes.begin(), bytes.end()};
     auto const blob = encode_adaptation_data(output_record());
-    EXPECT_TRUE(blob && blob->bytes == expected);
+    EXPECT_TRUE(blob && (blob->bytes == expected));
     auto const decoded = decode_adaptation_data(expected);
-    EXPECT_TRUE(decoded && *decoded == output_record());
+    EXPECT_TRUE(decoded && (*decoded == output_record()));
 }
 
 TEST(oca_aes67, an_empty_record_round_trips)
@@ -81,7 +81,7 @@ TEST(oca_aes67, an_empty_record_round_trips)
     auto const blob = encode_adaptation_data(empty);
     EXPECT_TRUE(blob.has_value());
     auto const decoded = blob ? decode_adaptation_data(blob->bytes) : decode_adaptation_data({});
-    EXPECT_TRUE(decoded && *decoded == empty);
+    EXPECT_TRUE(decoded && (*decoded == empty));
 }
 
 TEST(oca_aes67, trailing_bytes_are_refused)

@@ -27,7 +27,7 @@ void check(std::span<uint8_t const> const bytes)
     }
     std::vector<uint8_t> out(bytes.size());
     auto const length = padl::ocp1::encode_values(out, *value);
-    if (!length || *length != bytes.size() || !std::equal(out.begin(), out.end(), bytes.begin())) {
+    if ((!length) || (*length != bytes.size()) || (!std::equal(out.begin(), out.end(), bytes.begin()))) {
         std::abort();
     }
 }

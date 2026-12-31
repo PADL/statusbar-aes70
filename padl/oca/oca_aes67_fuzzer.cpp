@@ -20,7 +20,7 @@ extern "C" int LLVMFuzzerTestOneInput(uint8_t const* data, size_t size)
         return 0;
     }
     auto const blob = padl::oca::encode_adaptation_data(*decoded);
-    if (!blob || !std::ranges::equal(blob->bytes, bytes)) {
+    if ((!blob) || (!std::ranges::equal(blob->bytes, bytes))) {
         std::abort();
     }
     return 0;

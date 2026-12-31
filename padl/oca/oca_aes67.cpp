@@ -13,7 +13,7 @@ auto encode_adaptation_data(Aes67EndpointAdaptationData const& data) -> statusba
 {
     ocp1::Blob blob{.bytes = std::vector<uint8_t>(ocp1::MAX_COUNT)};
     auto const length = ocp1::encode_values(blob.bytes, data);
-    if (!length && length.error() == make_error_code(statusbar::BufferError::insufficient_space)) {
+    if ((!length) && (length.error() == make_error_code(statusbar::BufferError::insufficient_space))) {
         return statusbar::failure(ocp1::Ocp1Error::too_long);
     }
     if (!length) {
